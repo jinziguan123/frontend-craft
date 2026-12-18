@@ -2,7 +2,8 @@
 version: "1.0"
 project: "<项目名称>"
 surface_mode: "Operate | Persuade | Experience | Read"
-target_devices: ["Desktop 1440px", "Mobile 390px", "Min 320px"]
+target_scope: "Desktop Web | Responsive Web | Mobile H5"
+target_viewports: ["Desktop 1280px", "Desktop 1440px"] # Responsive/Mobile 再补充 390px / 320px
 language: "zh-CN | en | zh-CN + en 混排"
 stack: "<React+Next+Tailwind | Vue+Nuxt | Vanilla HTML/CSS/JS>"
 ---
@@ -58,4 +59,4 @@ stack: "<React+Next+Tailwind | Vue+Nuxt | Vanilla HTML/CSS/JS>"
 ## 5. 动效、交互与验收红线
 - **缓动与时长**：`--ease-out: cubic-bezier(0.23, 1, 0.32, 1)`，常规 UI `≤ 250ms`，按钮 `:active` 微缩放 `0.97`，零 `transition: all`。
 - **完整状态覆盖**：`default / hover(@media hover) / active / focus-visible / disabled / loading(定宽防抖) / empty / error`。
-- **多端验收视口**：`320px`、`390px`、断点 `±1px`、`1440px`、亮暗双主题、键盘纯 Tab 走通。
+- **验收视口**：按 `target_scope` 验收（`Desktop Web`：`1280px / 1440px / 1920px`；`Responsive / Mobile`：含 `390px / 320px`）、亮暗双主题、键盘纯 Tab 走通。

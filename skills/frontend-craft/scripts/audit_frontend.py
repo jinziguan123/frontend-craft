@@ -74,7 +74,25 @@ def short_snippet(line: str, max_len: int = 96) -> str:
     return s if len(s) <= max_len else s[: max_len - 1] + "…"
 
 
-def audit_file(path: Path, base_dir: Path) -> List[Finding]:
+MOBILE_SIGNAL_RE = re.compile(
+    r"viewport-fit\s*=\s*cover|safe-area-inset|100dvh|\bh-dvh\b|\bmin-h-dvh\b|"
+    r"max-width\s*:\s*[3-7]\d{2}px|\b(sm|md):|touch-action\s*:",
+    re.IGNORECASE,
+)
+
+
+def detect_scope(files: List[Path]) -> str:
+    for fp in files:
+        try:
+            text = fp.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        if MOBILE_SIGNAL_RE.search(text):
+            return "responsive"
+    return "desktop"
+
+
+def audit_file(path: Path, base_dir: Path, include_mobile: bool = True) -> List[Finding]:
     findings: List[Finding] = []
     try:
         content = path.read_text(encoding="utf-8", errors="replace")
@@ -139,7 +157,7 @@ def audit_file(path: Path, base_dir: Path) -> List[Finding]:
                 "改用 width: 100%（或 w-full）；100vw 包含桌面滚动条宽度，极易触发横向滚动条"
             ))
 
-        if re.search(r"\b(min-)?height\s*:\s*100vh\b|\bh-screen\b|\bmin-h-screen\b", low):
+        if include_mobile and re.search(r"\b(min-)?height\s*:\s*100vh\b|\bh-screen\b|\bmin-h-screen\b", low):
             if "dvh" not in low and "svh" not in low:
                 findings.append(Finding(
                     "P2", "Layout", "viewport-100vh-mobile", rel, idx, short_snippet(line),
@@ -152,7 +170,7 @@ def audit_file(path: Path, base_dir: Path) -> List[Finding]:
                 "核查是否用 overflow-x: hidden 掩盖溢出（且会破坏内部 position: sticky）；优先修复子项 min-width: 0 / minmax(0, 1fr)"
             ))
 
-        if re.search(r"env\(\s*safe-area-inset-", low) and is_markup and "viewport-fit=cover" not in content:
+        if include_mobile and re.search(r"env\(\s*safe-area-inset-", low) and is_markup and "viewport-fit=cover" not in content:
             findings.append(Finding(
                 "P1", "Layout", "safe-area-without-viewport-fit", rel, idx, short_snippet(line),
                 "在 <meta name=\"viewport\"> 中补充 viewport-fit=cover，否则 env(safe-area-inset-*) 恒为 0"
@@ -211,7 +229,7 @@ def audit_file(path: Path, base_dir: Path) -> List[Finding]:
                 "不要在页面根节点或正文区域禁用文本选择，仅用于拖拽/手势控件"
             ))
 
-        if is_markup and re.search(r"<(input|textarea|select)\b", line, re.IGNORECASE):
+        if include_mobile and is_markup and re.search(r"<(input|textarea|select)\b", line, re.IGNORECASE):
             if re.search(r"\btext-(xs|sm)\b|font-size\s*:\s*(1[0-5])px", low) and "sm:text-" not in low and "md:text-" not in low:
                 findings.append(Finding(
                     "P1", "Typography", "mobile-input-below-16px", rel, idx, short_snippet(line),
@@ -290,7 +308,7 @@ def compute_scores(findings: List[Finding]) -> Dict[str, int]:
     return scores
 
 
-def render_markdown(findings: List[Finding], scanned_count: int) -> str:
+def render_markdown(findings: List[Finding], scanned_count: int, scope: str) -> str:
     scores = compute_scores(findings)
     total = sum(scores.values())
     if total >= 18:
@@ -303,10 +321,16 @@ def render_markdown(findings: List[Finding], scanned_count: int) -> str:
         band = "不合格（建议按清单系统整改）"
 
     counts = {sev: sum(1 for f in findings if f.severity == sev) for sev in ("P0", "P1", "P2", "P3")}
+    viewport_hint = (
+        "1280px / 1440px / 1920px 桌面端"
+        if scope == "desktop"
+        else ("320px / 390px 移动端" if scope == "mobile" else "320px / 390px / 1440px 双端")
+    )
     lines = [
         "# Frontend Craft 静态质检报告",
         "",
         f"- **扫描文件数**：{scanned_count}",
+        f"- **检查端别（Scope）**：`{scope}`" + ("（已跳过移动端专属规则）" if scope == "desktop" else ""),
         f"- **机械底线健康分**：**{total}/20** — {band}",
         f"- **问题汇总**：P0={counts['P0']} · P1={counts['P1']} · P2={counts['P2']} · P3={counts['P3']}",
         "",
@@ -321,7 +345,7 @@ def render_markdown(findings: List[Finding], scanned_count: int) -> str:
     lines.append("")
 
     if not findings:
-        lines.append("✅ 未发现静态机械缺陷。请继续结合真实浏览器 320px / 390px / 1440px 截图执行视觉与交互评审。")
+        lines.append(f"✅ 未发现静态机械缺陷。请继续结合真实浏览器 {viewport_hint} 截图执行视觉与交互评审。")
         return "\n".join(lines)
 
     sev_order = {"P0": 0, "P1": 1, "P2": 2, "P3": 3}
@@ -344,21 +368,30 @@ def render_markdown(findings: List[Finding], scanned_count: int) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Frontend Craft static UI/UX quality auditor")
     parser.add_argument("targets", nargs="+", help="File(s) or directory(ies) to scan")
+    parser.add_argument(
+        "--scope",
+        choices=("auto", "desktop", "responsive", "mobile"),
+        default="auto",
+        help="Target viewport scope: desktop skips mobile-only checks; auto infers from source (default: auto)",
+    )
     parser.add_argument("--json", action="store_true", dest="as_json", help="Output JSON format")
     parser.add_argument("--fail-on-p0", action="store_true", help="Exit with code 1 if any P0 finding exists")
     args = parser.parse_args()
 
     files = list(iter_files(args.targets))
     base_dir = Path(args.targets[0]).resolve() if len(args.targets) == 1 and Path(args.targets[0]).is_dir() else Path.cwd()
+    effective_scope = detect_scope(files) if args.scope == "auto" else args.scope
+    include_mobile = effective_scope in ("responsive", "mobile")
 
     all_findings: List[Finding] = []
     for fp in files:
-        all_findings.extend(audit_file(fp.resolve(), base_dir))
+        all_findings.extend(audit_file(fp.resolve(), base_dir, include_mobile=include_mobile))
 
     if args.as_json:
         scores = compute_scores(all_findings)
         payload = {
             "scanned_files": len(files),
+            "scope": effective_scope,
             "total_score": sum(scores.values()),
             "max_score": 20,
             "scores": scores,
@@ -367,7 +400,7 @@ def main() -> int:
         }
         print(json.dumps(payload, ensure_ascii=False, indent=2))
     else:
-        print(render_markdown(all_findings, len(files)))
+        print(render_markdown(all_findings, len(files), effective_scope))
 
     if args.fail_on_p0 and any(f.severity == "P0" for f in all_findings):
         return 1

@@ -55,8 +55,8 @@
    - 一个卡片/表单既可能放在 1200px 主区，也可能放在 320px 侧边栏，用 `@media` 会失效；在父容器声明 `container-type: inline-size`，让组件随自身容器宽度自适应。
    - *陷阱提示*：不要给没有明确宽度的 `inline-block`、绝对定位元素或 shrink-to-fit Flex 项设 `container-type: inline-size`，否则尺寸会塌缩为 `0`。
 3. **满出血与安全区（Content Bleeds, Controls Float）**：
-   - 背景与大图可延伸至视口边缘；所有正文与交互控件必须停留在布局安全边距与刘海安全区（`env(safe-area-inset-*)`）内。
-   - 使用 `env(safe-area-inset-*)` 前，`<meta name="viewport">` **必须**包含 `viewport-fit=cover`，否则安全区变量永远解析为 `0`。
+   - 背景与大图可延伸至视口边缘；所有正文与交互控件必须停留在布局安全边距内。
+   - *仅 `Responsive Web` / `Mobile H5`*：使用 `env(safe-area-inset-*)` 前，`<meta name="viewport">` **必须**包含 `viewport-fit=cover`，否则安全区变量永远解析为 `0`。
 4. **吸顶导航与锚点避让**：
    - 只要页面有 `position: sticky` 或 `fixed` 顶栏，就必须在滚动容器（如 `html`）上设置 `scroll-padding-block-start: calc(var(--header-height) + 1rem);`，防止锚点跳转和键盘 Tab 聚焦时目标被顶栏遮挡。
 5. **逻辑属性（Logical Properties）**：
@@ -74,7 +74,7 @@
 | Flex 子项里有 `truncate` / `text-overflow: ellipsis` 却不生效 | 在该 Flex 子项上加 `min-width: 0` | Flex 子项默认 `min-width: auto`，不设 `0` 无法收缩触发省略号 |
 | Flex 行内的头像、圆形徽章、`<svg>` 图标被长文本挤扁成椭圆 | 在图标/头像（或其直接 Flex 包裹层）加 `flex-shrink: 0` | Flex 默认 `flex-shrink: 1` |
 | 全宽容器写 `width: 100vw` | 改为 `width: 100%` | 桌面端有经典滚动条时，`100vw` 包含滚动条宽度，必定触发横向滚动条 |
-| 移动端全屏容器写 `height: 100vh` | 改为 `min-height: 100dvh`（或 `height: 100dvh`） | `100vh` 在手机浏览器地址栏展开时会把底部按钮顶出屏幕外 |
+| 移动端全屏容器写 `height: 100vh`（仅 `Responsive / Mobile H5`） | 改为 `min-height: 100dvh`（或 `height: 100dvh`）；纯桌面 Web 用 `100vh` 无碍 | `100vh` 在手机浏览器地址栏展开时会把底部按钮顶出屏幕外 |
 | 文本容器写死 `height: 48px` 或 `width: 120px` | 改为 `min-height` / `max-width`，允许自然折行 | 字号放大（200% zoom）或翻译变长（英文/德文）时文字会直接裁切重叠 |
 | 用 `overflow-x: hidden` 贴在 `body` 上遮盖横向溢出 | 删掉它，找到真正撑破宽度的元素修复约束 | 掩盖问题且会破坏内部 `position: sticky` 吸顶行为 |
 | 滚动弹窗/抽屉没锁滚透 | 给内部滚动容器加 `overscroll-behavior: contain` | 滑到底部时会连带把底层页面一起滚走 |

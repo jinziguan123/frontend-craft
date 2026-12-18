@@ -66,11 +66,14 @@ npx skills add jinziguan123/frontend-craft
 ## 静态质检脚本独立使用
 
 ```bash
-# 扫描任意前端目录或单文件，输出 20 分制 Markdown 报告
+# 自动根据代码特征推断桌面/响应式端别，输出 20 分制 Markdown 报告
 python3 skills/frontend-craft/scripts/audit_frontend.py ./src
 
+# 纯桌面 Web / ToB 后台项目显式跳过移动端专属规则
+python3 skills/frontend-craft/scripts/audit_frontend.py --scope desktop ./src
+
 # 输出 JSON（便于接入 CI 或 Hook），并在发现 P0 时返回非零退出码
-python3 skills/frontend-craft/scripts/audit_frontend.py ./src --json --fail-on-p0
+python3 skills/frontend-craft/scripts/audit_frontend.py --scope responsive ./src --json --fail-on-p0
 ```
 
 ## 对话触发示例

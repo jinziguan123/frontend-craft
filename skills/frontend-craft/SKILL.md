@@ -28,14 +28,18 @@ description: >-
    - **Read（阅读型：文档站、博客、知识库、长文）**：以阅读舒适度、行宽、字阶、目录结构为绝对核心。
 3. **精修保留，重构替换（Refine vs. Redesign）**：局部优化时严格沿用项目现有 Token、文案与技术栈；明确要求重构时，把旧设计当作反面证据，先重写 `DESIGN.md` 再动代码，绝不在旧壳上做半吊子微调。
 4. **真实数据与可运行交付**：严禁输出半成品占位符或“Lorem ipsum / 示例标题 1”；编写贴合业务的真实中文或英文微文案；涉及交互控件必须提供完整的 `hover / active / focus-visible / disabled / loading / empty / error` 状态。
-5. **用渲染与脚本验收，不靠脑补**：写完代码后，必须运行静态质检脚本 `scripts/audit_frontend.py`，并在具备浏览器工具时实际渲染桌面端（`1440px`）与移动端（`390px` / `320px`）截图自查，至少做一轮“减法精修”。
+5. **用渲染与脚本验收，不靠脑补**：写完代码后，必须按当前端别运行静态质检脚本 `scripts/audit_frontend.py --scope <desktop|responsive|mobile>`，并在具备浏览器工具时按**对应端别视口**实际渲染截图自查，至少做一轮“减法精修”。
 
 ---
 
 ## 二、标准五阶段工作流
 
 ### Phase 1：定位与按需加载（1 分钟）
-1. 识别本次任务的 **界面模式**（Operate / Persuade / Experience / Read）、**目标设备**（桌面 / 响应式 / 移动 H5）与 **项目技术栈**（检查 `package.json` 或现有文件；不要凭空假设）。
+1. 识别本次任务的 **界面模式**（Operate / Persuade / Experience / Read）、**目标端别（端别门控，必判！）** 与 **项目技术栈**（检查 `package.json` 或现有文件；不要凭空假设）：
+   - **`Desktop Web`（纯桌面 Web / ToB 后台 / 桌面工作台）**：只围绕桌面宽屏（`1280px / 1440px / 1920px`，按需兼顾 `1024px` 窄屏）与键鼠交互设计与验收。**跳过**移动端专属规则（不要强行做 `320px/390px` 折行、不要把紧凑 `13–14px` 输入框硬撑成 `16px`、不要硬套 `44px` 触控热区、安全区与 `100dvh`）。
+   - **`Responsive Web`（公开官网 / 营销落地页 / C 端双端 Web）**：同时兼顾桌面端与移动端。
+   - **`Mobile H5`（移动端专属 H5 / 内嵌 WebView）**：全量启用移动端触控、安全区、防缩放与手势规范。
+   - *默认推断*：若用户说优化“桌面端/PC/后台/Web 工具”，或现有项目代码本身没有移动端断点与适配逻辑，**默认按 `Desktop Web` 执行**，不要擅自加戏做手机适配；公开营销官网/落地页默认 `Responsive Web`；明确提及 H5/手机端则走 `Mobile H5`。
 2. 检查项目是否已有 `DESIGN.md` 或全局 Token 文件：有则沿用，无且为新建页面/重构则进入 Phase 2。
 3. 根据下方「按需路由表」，读取本次任务必需的 `references/` 文档（通常 2–3 份）。
 
@@ -51,13 +55,17 @@ description: >-
 - 先落 Token（参考 [tokens.starter.css](./resources/tokens.starter.css)），组件内严禁散落硬编码色值与魔法数字。
 - 严格遵守下方「不可妥协的底线（Craft Floor）」。
 
-### Phase 4：静态质检 + 多视口视觉验证
-1. 运行本 Skill 自带的零依赖静态质检脚本：
+### Phase 4：静态质检 + 视口视觉验证
+1. 按 Phase 1 判定的端别运行静态质检脚本：
    ```bash
-   python3 "<skill-dir>/scripts/audit_frontend.py" <目标文件或目录>
+   python3 "<skill-dir>/scripts/audit_frontend.py" --scope <desktop|responsive|mobile> <目标文件或目录>
    ```
    修复所有 `P0` 与合理的 `P1` 项，再复跑确认清零。
-2. 如环境支持浏览器预览/截图：在 `1440×900` 与 `390×844`（及 `320px` 极限宽度）检查截断、横向滚动、对比度、暗黑模式与键盘 Tab 焦点；无法打开浏览器时如实声明“未做渲染态验证”。
+2. 如环境支持浏览器预览/截图：
+   - `Desktop Web`：检查 `1280×800` 与 `1440×900`（按需检查 `1920×1080` / `1024px` 窄笔记本），不强制测手机视口；
+   - `Responsive Web`：检查 `1440×900`、`390×844` 与 `320px` 极限宽度；
+   - `Mobile H5`：检查 `390×844`、`320×640` 与横屏；
+   - 核查截断、横向滚动、对比度、暗黑模式与键盘 Tab 焦点；无法打开浏览器时如实声明“未做渲染态验证”。
 
 ### Phase 5：减法精修（Polish Pass）
 停下来问自己：“如果去掉一层边框、一个徽章或一段动画，页面会不会更高级？”——删掉多余装饰，对齐光学细节，确认无残余调试代码后交付。
@@ -90,13 +98,18 @@ description: >-
 
 无论哪种风格或模式，以下底线**默认生效**：
 
-### 必须做到（Must Hold）
+### 必须做到（通用底线 · 全端生效）
 - **对比度与可读性**：正文与占位符对比度 ≥ `4.5:1`，大字号/非文本控件边界 ≥ `3:1`；彩色底面上的次要文字用同色相调和，绝不用死灰叠加。
-- **排版硬指标**：无单位 `line-height`（正文 `1.5–1.75`，中文偏大）；正文行宽受控（英文 `45–75ch`，中文 `30–42` 汉字）；数字/金额/倒计时/表格数值列必用 `font-variant-numeric: tabular-nums`；移动端 `<input>` 字号 ≥ `16px` 防 iOS 自动放大。
-- **弹性布局防崩**：Flex 含文本子项加 `min-width: 0`，Grid `1fr` 轨道用 `minmax(0, 1fr)`；图标/头像加 `flex-shrink: 0`；全宽用 `100%` 不用 `100vw`；移动全屏用 `100dvh` 不用 `100vh`。
-- **交互与动效克制**：按钮按压有即时反馈（如 `:active { transform: scale(0.97) }`）；常规 UI 过渡 ≤ `300ms`，绝不用 `transition: all` 与 `ease-in`；入场从 `scale(0.95)` 起而非 `scale(0)`；尊重 `prefers-reduced-motion`；悬停态包裹 `@media (hover: hover)`；弹层滚动加 `overscroll-behavior: contain`。
+- **排版硬指标**：无单位 `line-height`（正文 `1.5–1.75`，中文偏大）；正文行宽受控（英文 `45–75ch`，中文 `30–42` 汉字）；数字/金额/倒计时/表格数值列必用 `font-variant-numeric: tabular-nums`。
+- **弹性布局防崩**：Flex 含文本子项加 `min-width: 0`，Grid `1fr` 轨道用 `minmax(0, 1fr)`；图标/头像加 `flex-shrink: 0`；全宽用 `100%` 不用 `100vw`。
+- **交互与动效克制**：按钮按压有即时反馈（如 `:active { transform: scale(0.97) }`）；常规 UI 过渡 ≤ `300ms`，绝不用 `transition: all` 与 `ease-in`；入场从 `scale(0.95)` 起而非 `scale(0)`；尊重 `prefers-reduced-motion`；弹层滚动加 `overscroll-behavior: contain`。
 - **图标与资产**：统一使用矢量图标库或手写一致描边 SVG，图标内用 `currentColor`；图片/媒体预留 `width`/`height` 或 `aspect-ratio` 消除 CLS。
 - **可访问性与键盘**：语义化 HTML（按钮用 `<button>`，导航用 `<a>`），可见 `:focus-visible` 焦点环，装饰性图标加 `aria-hidden="true"`，纯图标按钮必配 `aria-label`。
+
+### 仅在 `Responsive Web` / `Mobile H5` 生效（`Desktop Web` 跳过）
+- 移动端 `<input>` / `<textarea>` / `<select>` 字号 ≥ `16px`（防 iOS Safari 自动放大）；触控热区 ≥ `44×44px`。
+- 移动端全屏高度用 `100dvh` 替代 `100vh`；涉及刘海/底部黑条时配置 `viewport-fit=cover` + `env(safe-area-inset-*)`。
+- 悬停态包裹 `@media (hover: hover)` 防触屏点击后悬停卡死。
 
 ### 坚决拒绝（AI Slop 黑名单，除非用户需求明确点名）
 - ❌ 满屏等宽三栏「图标 + 标题 + 三行字」卡片阵列、卡片套卡片（Nested Cards）。

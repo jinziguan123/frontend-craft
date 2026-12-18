@@ -79,7 +79,7 @@
 - 正文段落：`text-wrap: pretty;`（减少末行孤字）。
 - 徽章与按钮短标签：`white-space: nowrap;`。
 - 界面文本默认 `text-align: start;`；**应用界面禁止 `text-align: justify`**（会产生难看的河道留白）。
-- **移动端表单防缩放**：所有 `<input>` / `<textarea>` / `<select>` 在移动端保持 `font-size: 16px`（如 Tailwind `text-base sm:text-sm`），否则 iOS Safari 聚焦会粗暴放大整个页面。
+- **移动端表单防缩放（仅 `Responsive Web` / `Mobile H5`）**：若目标包含手机端，所有 `<input>` / `<textarea>` / `<select>` 在移动端保持 `font-size: 16px`（如 Tailwind `text-base sm:text-sm`），防 iOS Safari 聚焦自动放大；**纯桌面 Web（`Desktop Web`）可放心使用 `13px–14px` 紧凑输入框**。
 - **保留文本可选性**：不要在页面根容器或文章区域写 `user-select: none`，只用于真正拖拽/手势控件。
 
 ---
