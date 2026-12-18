@@ -1,0 +1,205 @@
+/* ==========================================================================
+   Frontend Craft — Modern CSS Token Blueprint (Light & Dark + CJK + Motion)
+   Drop into your project and tune --accent-hue / neutral tint per DESIGN.md
+   ========================================================================== */
+
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer tokens {
+  :root {
+    /* --- 1. Brand Hue & Primitive Calibration (OKLCH) --- */
+    --hue-neutral: 255;
+    --hue-accent: 250; /* 按品牌主色相调整 (0-360) */
+
+    /* --- 2. Semantic Surfaces (Light Mode) --- */
+    --bg-canvas: oklch(0.992 0.002 var(--hue-neutral));
+    --bg-surface: oklch(0.968 0.004 var(--hue-neutral));
+    --bg-surface-elevated: oklch(1 0 0);
+    --bg-muted: oklch(0.94 0.006 var(--hue-neutral));
+
+    /* --- 3. Semantic Text (WCAG AA >= 4.5:1) --- */
+    --text-primary: oklch(0.18 0.012 var(--hue-neutral));
+    --text-secondary: oklch(0.42 0.012 var(--hue-neutral));
+    --text-tertiary: oklch(0.52 0.01 var(--hue-neutral));
+    --text-on-accent: oklch(0.99 0.003 var(--hue-accent));
+
+    /* --- 4. Borders & Dividers --- */
+    --border-subtle: oklch(0.2 0.01 var(--hue-neutral) / 0.08);
+    --border-default: oklch(0.2 0.01 var(--hue-neutral) / 0.15);
+    --border-strong: oklch(0.2 0.01 var(--hue-neutral) / 0.28);
+
+    /* --- 5. Accent & Semantic Status --- */
+    --accent-solid: oklch(0.52 0.18 var(--hue-accent));
+    --accent-hover: oklch(0.46 0.19 var(--hue-accent));
+    --accent-subtle: oklch(0.94 0.03 var(--hue-accent));
+    --accent-text: oklch(0.45 0.17 var(--hue-accent));
+
+    --status-success: oklch(0.55 0.15 150);
+    --status-warning: oklch(0.66 0.16 70);
+    --status-danger: oklch(0.55 0.2 25);
+
+    /* --- 6. Typography (Latin First + Crisp CJK Fallback) --- */
+    --font-sans: "Inter", "Plus Jakarta Sans", "PingFang SC", "Hiragino Sans GB",
+      "HarmonyOS Sans SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+    --font-serif: "Newsreader", "Songti SC", "Noto Serif SC",
+      "Source Han Serif SC", Georgia, serif;
+    --font-mono: "JetBrains Mono", "Geist Mono", ui-monospace, SFMono-Regular,
+      "PingFang SC", "Noto Sans SC", monospace;
+
+    /* --- 7. Layout Containers & 4px Spacing Scale --- */
+    --container-prose: 42.5rem;  /* 680px */
+    --container-narrow: 60rem;   /* 960px */
+    --container-main: 77.5rem;   /* 1240px */
+    --container-wide: 90rem;     /* 1440px */
+    --gutter-inline: clamp(1rem, 4vw, 3rem);
+    --header-height: 3.5rem;     /* 56px */
+
+    --space-1: 0.25rem;  /* 4px */
+    --space-2: 0.5rem;   /* 8px */
+    --space-3: 0.75rem;  /* 12px */
+    --space-4: 1rem;     /* 16px */
+    --space-5: 1.25rem;  /* 20px */
+    --space-6: 1.5rem;   /* 24px */
+    --space-8: 2rem;     /* 32px */
+    --space-12: 3rem;    /* 48px */
+    --space-16: 4rem;    /* 64px */
+    --space-24: 6rem;    /* 96px */
+
+    /* --- 8. Concentric Radii & Multi-Layer Shadows --- */
+    --radius-sm: 0.375rem; /* 6px */
+    --radius-md: 0.5rem;   /* 8px */
+    --radius-lg: 0.75rem;  /* 12px */
+    --radius-xl: 1rem;     /* 16px */
+    --radius-pill: 9999px;
+
+    --shadow-sm:
+      0 0 0 1px oklch(0 0 0 / 0.05),
+      0 1px 2px oklch(0 0 0 / 0.06);
+    --shadow-popover:
+      0 0 0 1px oklch(0 0 0 / 0.06),
+      0 4px 12px -2px oklch(0 0 0 / 0.08),
+      0 12px 32px -4px oklch(0 0 0 / 0.12);
+
+    /* --- 9. Motion Curves & Durations (Emil Kowalski / iOS Calibrated) --- */
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+    --dur-fast: 140ms;
+    --dur-ui: 200ms;
+    --dur-overlay: 280ms;
+
+    --media-outline: oklch(0 0 0 / 0.1);
+  }
+
+  /* Single Switching Mechanism: [data-theme="dark"] or .dark */
+  :root[data-theme="dark"],
+  .dark {
+    --bg-canvas: oklch(0.145 0.008 var(--hue-neutral));
+    --bg-surface: oklch(0.185 0.01 var(--hue-neutral));
+    --bg-surface-elevated: oklch(0.225 0.012 var(--hue-neutral));
+    --bg-muted: oklch(0.24 0.01 var(--hue-neutral));
+
+    --text-primary: oklch(0.95 0.006 var(--hue-neutral));
+    --text-secondary: oklch(0.74 0.01 var(--hue-neutral));
+    --text-tertiary: oklch(0.6 0.01 var(--hue-neutral));
+
+    --border-subtle: oklch(1 0 0 / 0.08);
+    --border-default: oklch(1 0 0 / 0.14);
+    --border-strong: oklch(1 0 0 / 0.24);
+
+    /* Lower chroma + slightly higher lightness to avoid halation on dark surfaces */
+    --accent-solid: oklch(0.64 0.16 var(--hue-accent));
+    --accent-hover: oklch(0.7 0.16 var(--hue-accent));
+    --accent-subtle: oklch(0.27 0.05 var(--hue-accent));
+    --accent-text: oklch(0.76 0.14 var(--hue-accent));
+
+    --shadow-sm: 0 1px 2px oklch(0 0 0 / 0.4);
+    --shadow-popover:
+      0 0 0 1px oklch(1 0 0 / 0.08),
+      0 8px 24px oklch(0 0 0 / 0.45);
+    --media-outline: oklch(1 0 0 / 0.1);
+  }
+}
+
+@layer reset {
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+  img, picture, video, canvas, svg {
+    display: block;
+    max-width: 100%;
+  }
+  input, button, textarea, select {
+    font: inherit;
+    color: inherit;
+  }
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scrollbar-gutter: stable;
+    scroll-padding-block-start: calc(var(--header-height) + 1rem);
+  }
+
+  :root[lang^="zh"] body {
+    line-height: 1.72;
+    line-break: strict;
+    overflow-wrap: break-word;
+  }
+
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+    line-height: 1.28;
+    letter-spacing: -0.015em;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background-color: var(--accent-subtle);
+    color: var(--text-primary);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-solid);
+    outline-offset: 2px;
+  }
+
+  /* Tactile press feedback + safe hover */
+  button, [role="button"] {
+    -webkit-tap-highlight-color: transparent;
+    transition: transform var(--dur-fast) var(--ease-out),
+                background-color var(--dur-fast) var(--ease-out),
+                border-color var(--dur-fast) var(--ease-out);
+  }
+
+  button:not(:disabled):active,
+  [role="button"]:not([aria-disabled="true"]):active {
+    transform: scale(0.97);
+  }
+
+  /* Intentional Reduced Motion: keep opacity/state clarity, drop spatial travel */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      scroll-behavior: auto !important;
+      animation-iteration-count: 1 !important;
+    }
+    button:active, [role="button"]:active {
+      transform: none;
+    }
+  }
+}
+
+@layer utilities {
+  .tabular-nums { font-variant-numeric: tabular-nums; }
+  .content-media { outline: 1px solid var(--media-outline); outline-offset: -1px; }
+  .scroll-contain { overscroll-behavior: contain; }
+}
