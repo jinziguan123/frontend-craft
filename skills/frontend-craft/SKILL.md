@@ -40,7 +40,7 @@ description: >-
    - **`Responsive Web`（公开官网 / 营销落地页 / C 端双端 Web）**：同时兼顾桌面端与移动端。
    - **`Mobile H5`（移动端专属 H5 / 内嵌 WebView）**：全量启用移动端触控、安全区、防缩放与手势规范。
    - *默认推断*：若用户说优化“桌面端/PC/后台/Web 工具”，或现有项目代码本身没有移动端断点与适配逻辑，**默认按 `Desktop Web` 执行**，不要擅自加戏做手机适配；公开营销官网/落地页默认 `Responsive Web`；明确提及 H5/手机端则走 `Mobile H5`。
-2. 检查项目是否已有 `DESIGN.md` 或全局 Token 文件：有则沿用，无且为新建页面/重构则进入 Phase 2。
+2. 检查项目是否已有 `DESIGN.md` 或全局 Token 文件：有则沿用，无且为新建页面/重构则进入 Phase 2（如用户点名或想参考知名企业风格，先读 [09-brand-design-systems.md](./references/09-brand-design-systems.md) 选定模板）。
 3. 根据下方「按需路由表」，读取本次任务必需的 `references/` 文档（通常 2–3 份）。
 
 ### Phase 2：立意与 `DESIGN.md` 门禁（新建/重构必做）
@@ -86,8 +86,10 @@ description: >-
 | 业务场景专项：**ToB 后台/数据看板**、**营销官网/作品集**、**移动 H5**、**文档站** | [06-scenarios-playbook.md](./references/06-scenarios-playbook.md) |
 | 技术栈最佳实践：**React/Next.js + Tailwind**、**Vue/Nuxt**、**原生 HTML/CSS/JS** | [07-stacks-implementation.md](./references/07-stacks-implementation.md) |
 | 代码审计、UX 评分卡（20 分制）、多视口巡检、重构评审与交付核对 | [08-audit-critique-qa.md](./references/08-audit-critique-qa.md) |
+| **知名企业设计系统模板（134 个品牌 `DESIGN.md`）**：Linear、Stripe、Vercel、Notion、Apple 等 | [09-brand-design-systems.md](./references/09-brand-design-systems.md) |
 
 **可复用模板与脚本**：
+- 知名企业品牌设计规范库（按需单读 1 份）：`resources/brands/<brand>/DESIGN.md`（见 [09-brand-design-systems.md](./references/09-brand-design-systems.md) 索引）
 - 设计系统规范模板：[resources/DESIGN.template.md](./resources/DESIGN.template.md)
 - 现代 CSS Token 起点：[resources/tokens.starter.css](./resources/tokens.starter.css)
 - 静态前端质检脚本：[scripts/audit_frontend.py](./scripts/audit_frontend.py)
@@ -129,4 +131,5 @@ description: >-
 - **「评审 / Critique / 体检 / Audit」**：先跑 `scripts/audit_frontend.py` 并按 [08-audit-critique-qa.md](./references/08-audit-critique-qa.md) 输出 20 分制健康报告与 `Before → After → Why` 修复清单（默认只报不改，待确认后修）。
 - **「精修 / Polish / 去 AI 味」**：不推翻原产品结构和真实文案，重点清理黑名单模式、调准间距/字阶/同心圆角/微交互与暗黑对比度。
 - **「更大胆 / Bolder」或「更克制 / Quieter」**：在现有 `DESIGN.md` 世界观内调整视觉对比度、留白比例与记忆点强度。
+- **「参考 `<品牌>` 风格 / 套用 `<品牌>` 模板」**：从 `resources/brands/<brand>/DESIGN.md` 按需加载对应大厂规范（先查 [09-brand-design-systems.md](./references/09-brand-design-systems.md) 索引），融合本 Skill 的 CJK 排版、端别门控与质检底线进行开发或生成项目 `DESIGN.md`。
 - **「重构 / Redesign」**：把现页面当作反面教材，重新选定视觉方向并生成新 `DESIGN.md` 后彻底重写。
